@@ -29,34 +29,8 @@ export default class Suite extends Runnable {
     return this.skipped;
   }
 
-  isFocused(focused = false, recursive = true) {
-    if (recursive === false) {
-      focused = this.focused;
-    } else {
-      focused = focused || this.focused;
-
-      if (!focused) {
-        this.suites.some((suite) => {
-          focused = suite.isFocused(focused);
-
-          if (focused) {
-            return true;
-          }
-        });
-      }
-
-      if (!focused) {
-        this.tests.some((test) => {
-          focused = test.isFocused();
-
-          if (focused) {
-            return true;
-          }
-        });
-      }
-    }
-
-    return focused;
+  isFocused() {
+    return this.focused;
   }
 
   getSuites() {
@@ -73,6 +47,36 @@ export default class Suite extends Runnable {
     }
 
     return tests;
+  }
+
+  hasFocus() {
+    let focus = false;
+
+    if (this.focused) {
+      focus = true;
+    }
+
+    if (!focus) {
+      focus = this.tests.some((test) => {
+        const testFocus = test.hasFocus();
+
+        if (testFocus) {
+          return true;
+        }
+      });
+    }
+
+    if (!focus) {
+      focus = this.suites.some((suite) => {
+        const suiteFocus = suite.hasFocus();
+
+        if (suiteFocus) {
+          return true;
+        }
+      });
+    }
+
+    return focus;
   }
 
   getAfterHooks() {
@@ -107,22 +111,6 @@ export default class Suite extends Runnable {
     return beforeEachHooks;
   }
 
-  isStrictlyFocused() {
-    let strictlyFocused = false;
-
-    const recursive = false;
-
-    let focused = false;
-
-    focused = this.isFocused(focused, recursive);
-
-    if (focused) {
-      strictlyFocused = true;
-    }
-
-    return strictlyFocused;
-  }
-
   addSuite(suite) {
     this.suites.push(suite);
   }
@@ -145,6 +133,30 @@ export default class Suite extends Runnable {
 
   addBeforeEachHook(beforeEachHook) {
     this.beforeEachHooks.push(beforeEachHook);
+  }
+
+  prune(focused = false) {
+    focused = focused || this.focused;  ///
+
+    this.tests = this.tests.filter((test) => {
+      const testFocus = test.hasFocus();
+
+      if (focused || testFocus) {
+        return true;
+      }
+    });
+
+    this.suites = this.suites.filter((suite) => {
+      const suiteFocus = suite.hasFocus();
+
+      if (focused || suiteFocus) {
+        return true;
+      }
+    });
+
+    this.suites.forEach((suite) => {
+      suite.prune(focused);
+    });
   }
 
   static fromNothing() {

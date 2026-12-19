@@ -6,6 +6,8 @@ import { asynchronousUtilities } from "necessary";
 
 import Suite from "../runnable/suite";
 
+import { SPECIFIER } from "../constants";
+
 const { forEach } = asynchronousUtilities;
 
 export default function collectRunnablesOperation(proceed, abort, context) {
@@ -47,7 +49,7 @@ function importFile(filePath, next, done, context) {
         { href } = fileUrl,
         specifier = href; ///
 
-  new Function("specifier", "return import(specifier)")(specifier)
+  new Function(SPECIFIER, "return import(specifier)")(specifier)
     .then(next)
     .catch((error) => {
       const success = false;

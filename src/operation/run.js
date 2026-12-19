@@ -11,12 +11,10 @@ export default function runOperation(proceed, abort, context) {
   const { rootSuite, Reporter } = context,
         suite = rootSuite,  ///
         success = true,
-        focused = rootSuite.isFocused(),
         reporter = Reporter.fromNothing();
 
   Object.assign(context, {
     success,
-    focused,
     reporter
   });
 
@@ -28,7 +26,6 @@ export default function runOperation(proceed, abort, context) {
     reporter.summarise();
 
     delete context.success;
-    delete context.focused;
     delete context.reporter;
 
     showCursor();
@@ -56,37 +53,11 @@ function runSuite(suite, next, done, context) {
         suiteSkipped = suite.isSkipped();
 
   if (suiteSkipped) {
-    const { focused } = context;
-
-    if (!focused) {
-      reporter.suiteSkipped(suite);
-    }
+    reporter.suiteSkipped(suite);
 
     next();
 
     return;
-  }
-
-  const { focused } = context;
-
-  if (focused) {
-    const suiteFocused = suite.isFocused();
-
-    if (!suiteFocused) {
-      next();
-
-      return;
-    } else {
-      const suiteStricltyFocused = suite.isStrictlyFocused();
-
-      if (suiteStricltyFocused) {
-        const focused = false;  ///
-
-        Object.assign(context, {
-          focused
-        });
-      }
-    }
   }
 
   const operations = [
@@ -101,10 +72,6 @@ function runSuite(suite, next, done, context) {
   sequence(operations, () => {
     reporter.suiteFinished(suite);
 
-    Object.assign(context, {
-      focused
-    });
-
     next();
   }, context);
 }
@@ -117,34 +84,6 @@ function runTests(suite, next, done, context) {
   }
 
   let tests = suite.getTests();
-
-  const { focused } = context;
-
-  if (focused) {
-    const suiteFocused = suite.isFocused();
-
-    if (!suiteFocused) {
-      next();
-
-      return;
-    } else {
-      const focusedTest = tests.find((test) => {
-        const testFocused = test.isFocused();
-
-        if (testFocused) {
-          return true;
-        }
-      }) || null;
-
-      if (focusedTest !== null) {
-        const test = focusedTest; ///
-
-        tests = [
-          test
-        ];
-      }
-    }
-  }
 
   done = next;  ///
 
@@ -164,11 +103,7 @@ function runTest(suite, test, next, done, context) {
         testSkipped = test.isSkipped();
 
   if (testSkipped) {
-    const { focused } = context;
-
-    if (!focused) {
-      reporter.testSkipped(test);
-    }
+    reporter.testSkipped(test);
 
     next();
 

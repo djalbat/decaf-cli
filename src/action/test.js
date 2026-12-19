@@ -3,6 +3,7 @@
 import action from "../action";
 import runOperation from "../operation/run";
 import TerminalReporter from "../reporter/terminal";
+import pruneRunnablesOperation from "../operation/pruneRunnables";
 import collectRunnablesOperation from "../operation/collectRunnables";
 import assignDirectivesOperation from "../operation/assignDirectives";
 import retrieveFilePathsOperation from "../operation/retrieveFilePaths";
@@ -15,6 +16,7 @@ export default function testAction(entryPath, failFast) {
           retrieveFilePathsOperation,
           assignDirectivesOperation,
           collectRunnablesOperation,
+          pruneRunnablesOperation,
           runOperation
         ],
         context = {

@@ -28,6 +28,12 @@ export default class Test extends Runnable{
     return this.callback;
   }
 
+  hasFocus() {
+    const focus = this.focused; ///
+
+    return focus;
+  }
+
   static fromParentSuiteDescriptionAndSkipped(parentSuite, description, skipped) {
     const error = null,
           focused = false,
